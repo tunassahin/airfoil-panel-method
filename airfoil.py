@@ -33,6 +33,10 @@ def naca4(code: str, n_panels: int = 160) -> np.ndarray:
     if n_panels % 2:
         raise ValueError("n_panels must be even")
     m, p, t = int(code[0]) / 100, int(code[1]) / 10, int(code[2:]) / 100
+    if m > 0 and p == 0:
+        raise ValueError(f"NACA {code}: camber without a position (second digit 0) is not a valid section")
+    if t == 0:
+        raise ValueError(f"NACA {code}: zero thickness; the panel method needs a closed body")
 
     beta = np.linspace(0.0, np.pi, n_panels // 2 + 1)
     x = 0.5 * (1.0 - np.cos(beta))  # cosine spacing clusters points at LE and TE
@@ -400,6 +404,8 @@ def thin_airfoil_alpha_l0(naca: str) -> float:
     m, p = int(naca[0]) / 100, int(naca[1]) / 10
     if m == 0:
         return 0.0
+    if p == 0:
+        raise ValueError(f"NACA {naca}: camber without a position (second digit 0) is not a valid section")
     t = np.linspace(0, np.pi, 20001)
     x = 0.5 * (1 - np.cos(t))
     dyc = np.where(x < p, 2 * m / p**2 * (p - x), 2 * m / (1 - p) ** 2 * (p - x))
@@ -499,7 +505,8 @@ def plot(result: Result, path: str, alphas=np.arange(-4.0, 10.1, 1.0)):
     a.plot(cd[ok] * 1e4, cl[ok], "o-", color=green)
     title = "Drag polar (attached flow)"
     if (~ok).any():
-        title += f"\nα ≥ {al[~ok].min():g}° omitted: turbulent separation predicted"
+        out = ", ".join(f"{v:g}°" for v in al[~ok])
+        title += f"\nα = {out} omitted: turbulent separation predicted"
     a.set(xlabel="$C_d$ × 10⁴ (drag counts)", ylabel="$C_l$", title=title)
     a.grid(alpha=0.3)
 

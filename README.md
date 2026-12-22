@@ -44,7 +44,7 @@ pip install -r requirements.txt
 python airfoil.py --naca 2412 --alpha 4 --re 3e6           # print Cl, Cd, Cm, transition
 python airfoil.py --naca 0012 --alpha 0 --trip 0.05 --out f.png   # forced transition + figure
 python validate.py                                          # regenerate validation figure
-pytest                                                      # 17 tests
+pytest                                                      # 20 tests
 ```
 
 ```python

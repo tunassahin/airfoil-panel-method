@@ -123,3 +123,11 @@ def test_transition_moves_forward_on_suction_side():
 
 def test_trailing_edge_separation_flagged():
     assert not af.analyse("4412", 8.0, 3e6).attached
+
+
+@pytest.mark.parametrize("code", ["2012", "0000", "2400"])
+def test_impossible_sections_are_rejected(code):
+    """Camber without a position used to end in a division by zero, zero thickness in a
+    lift coefficient of a body that encloses nothing."""
+    with pytest.raises(ValueError):
+        af.analyse(code, 2.0)

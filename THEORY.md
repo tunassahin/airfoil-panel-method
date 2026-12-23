@@ -6,21 +6,21 @@ Non-dimensional throughout: chord *c* = 1, free-stream speed *V* = 1, Re = Vc/ν
 
 The airfoil contour is replaced by *N* straight panels, ordered clockwise from the trailing edge (lower surface → leading edge → upper surface). Each panel carries a vortex sheet whose strength γ varies linearly between the values at its two end nodes, so there are *N* + 1 unknowns γ₁ … γ_{N+1}.
 
-**Boundary condition.** At each panel midpoint (control point) *i*, the velocity normal to the surface must vanish:
+Boundary condition. At each panel midpoint (control point) *i*, the velocity normal to the surface must vanish:
 
   Σⱼ A^n_ij γⱼ + V sin(α − θᵢ) = 0,  i = 1 … N
 
 where θᵢ is the panel angle and A^n_ij is the normal velocity induced at *i* by a unit linear vortex distribution attached to node *j* (closed-form integrals, Kuethe & Chow / Katz & Plotkin §11.4).
 
-**Kutta condition.** The flow must leave the sharp trailing edge smoothly, so the vortex strength there is zero: γ₁ + γ_{N+1} = 0. This is the (N+1)-th equation and is what fixes the circulation — without it the potential-flow problem has infinitely many solutions.
+Kutta condition. The flow must leave the sharp trailing edge smoothly, so the vortex strength there is zero: γ₁ + γ_{N+1} = 0. This is the (N+1)-th equation and is what fixes the circulation — without it the potential-flow problem has infinitely many solutions.
 
-**Outputs.**
+Outputs.
 - Surface tangential velocity: V_t,i = V cos(α − θᵢ) + Σⱼ A^t_ij γⱼ
 - Pressure: Cp = 1 − (V_t / V)² (Bernoulli)
 - Lift: Kutta–Joukowski, L′ = ρ V Γ with Γ = ∮ γ ds → Cl = 2Γ / (Vc)
 - Moment about c/4 by integrating the pressure forces.
 
-**Why it works for lift but not drag.** In 2D potential flow the drag is exactly zero (d'Alembert's paradox). Drag needs viscosity → boundary layer.
+Why it works for lift but not drag. In 2D potential flow the drag is exactly zero (d'Alembert's paradox). Drag needs viscosity → boundary layer.
 
 ## 2. Exact reference: Kármán–Trefftz airfoil
 
@@ -38,19 +38,19 @@ Momentum integral equation (von Kármán):
 
 with θ the momentum thickness, H = δ*/θ the shape factor and Cf the skin-friction coefficient. Two unknowns (θ, H) need one more equation — this is what the different methods supply.
 
-**Thwaites (laminar).** Integrating an approximate form of the equation gives
+Thwaites (laminar). Integrating an approximate form of the equation gives
 
   θ² Uₑ⁶ = 0.45 ν ∫₀ˢ Uₑ⁵ ds
 
 and the pressure-gradient parameter λ = θ² (dUₑ/ds) / ν sets H(λ) and the wall shear l(λ) (Cebeci–Bradshaw fits). λ < −0.09 ⇒ laminar separation. At the stagnation point Uₑ ≈ ks, giving θ² = 0.075ν/k.
 
-**Michel (transition).** Transition is predicted when
+Michel (transition). Transition is predicted when
 
   Re_θ > 1.174 (1 + 22 400 / Re_x) Re_x^0.46.
 
 Empirical, valid for low free-stream turbulence (e.g. a quiet wind tunnel or flight).
 
-**Head (turbulent).** Adds an entrainment equation for the mass flow drawn into the layer:
+Head (turbulent). Adds an entrainment equation for the mass flow drawn into the layer:
 
   d(Uₑ θ H₁)/ds = Uₑ · 0.0306 (H₁ − 3)^−0.6169
 
@@ -60,7 +60,7 @@ with H₁(H) from Head's correlation and Cf from Ludwieg–Tillmann:
 
 H > 2.4 ⇒ turbulent separation. Integrated with 4th-order Runge–Kutta along the panel stations.
 
-**Squire–Young (drag).** Profile drag is the momentum deficit of the wake far downstream; Squire & Young relate it to the trailing-edge values:
+Squire–Young (drag). Profile drag is the momentum deficit of the wake far downstream; Squire & Young relate it to the trailing-edge values:
 
   Cd = 2 θ_TE (Uₑ,TE / V)^((H_TE + 5)/2),
 

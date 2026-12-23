@@ -2,9 +2,9 @@
 
 ![tests](https://github.com/tunassahin/airfoil-panel-method/actions/workflows/tests.yml/badge.svg)
 
-A from-scratch 2D airfoil analysis code in Python/NumPy: a **linear-strength vortex panel method** for the inviscid flow, coupled one-way to an **integral boundary-layer** model (Thwaites → Michel transition → Head) for skin-friction drag. It is a small, readable cousin of XFOIL, written to understand what such tools do internally.
+Lift and drag of a 2D airfoil in Python/NumPy. A linear-strength vortex panel method solves the inviscid flow, and an integral boundary layer (Thwaites, Michel transition, Head) gives the drag. I wrote it to understand what tools like XFOIL do inside.
 
-The inviscid solver is **validated against the exact conformal-map solution of a Kármán–Trefftz airfoil**, and the boundary-layer model against **Blasius and Prandtl flat-plate theory**.
+The panel method is compared with the exact conformal-map solution of a Kármán–Trefftz airfoil, and the boundary layer with Blasius and Prandtl on a flat plate.
 
 ![NACA 2412 at 4 degrees](docs/naca2412_a4.png)
 
@@ -17,7 +17,7 @@ The inviscid solver is **validated against the exact conformal-map solution of a
 | Check | Reference | This code |
 |---|---|---|
 | Lift, Kármán–Trefftz airfoil, α = 4°, N = 200 | exact: *C*ₗ = 0.8682 | 0.8680 (error 0.02 %) |
-| Convergence of *C*ₗ with panel count | — | ≈ 2nd order |
+| Convergence of *C*ₗ with panel count | 2nd order expected | ≈ 2nd order |
 | Lift slope, NACA 0012 | ≈ 2π (1 + 0.77 t/c) = 0.120 /° | 0.121 /° |
 | Zero-lift angle, NACA 2412 | thin-airfoil theory: −2.08° | −2.16° |
 | Laminar flat plate *C*_D | Blasius 1.328/√Re | +1.0 % (Thwaites' known offset) |
@@ -26,9 +26,9 @@ The inviscid solver is **validated against the exact conformal-map solution of a
 
 ## Method
 
-**Inviscid flow.** The surface is split into *N* straight panels carrying a vortex sheet whose strength varies linearly along each panel (continuous at the nodes). Flow tangency is imposed at the panel midpoints and the **Kutta condition** γ₁ + γ_{N+1} = 0 closes the (N+1)×(N+1) linear system. Lift comes from the total circulation (Kutta–Joukowski) and is cross-checked by integrating the surface pressure.
+Inviscid flow. The surface is split into *N* straight panels carrying a vortex sheet whose strength varies linearly along each panel (continuous at the nodes). Flow tangency is imposed at the panel midpoints and the Kutta condition γ₁ + γ_{N+1} = 0 closes the (N+1)×(N+1) linear system. Lift comes from the total circulation (Kutta–Joukowski) and is cross-checked by integrating the surface pressure.
 
-**Boundary layer.** Starting at the stagnation point, each surface is marched separately using the inviscid edge velocity *U*ₑ(s):
+Boundary layer. Starting at the stagnation point, each surface is marched separately using the inviscid edge velocity *U*ₑ(s):
 
 - *Laminar*: Thwaites' integral method with the Cebeci–Bradshaw closure for the shape factor *H*(λ) and wall shear *l*(λ). Laminar separation is flagged when λ < −0.09.
 - *Transition*: Michel's criterion on *Re*_θ vs *Re*ₓ, a laminar separation (treated as a short bubble), or a user-imposed trip.
@@ -54,9 +54,9 @@ print(r.cl, r.cd, r.cm, r.upper.x_transition, r.attached)
 alpha, cl, cd, cm, ok = af.polar("0012", range(-4, 9), re=6e6)
 ```
 
-## Limitations (deliberate, for a compact code)
+## Limits
 
-- **One-way coupling.** The boundary layer does not feed its displacement thickness back into the potential flow, so lift is the inviscid value (typically a few percent above experiment) and *C*ₗ,max / stall cannot be predicted. The code flags trailing-edge separation and the polar figure drops those points.
+- One-way coupling. The boundary layer does not feed its displacement thickness back into the potential flow, so lift is the inviscid value (typically a few percent above experiment) and *C*ₗ,max / stall cannot be predicted. The code flags trailing-edge separation and the polar figure drops those points.
 - The boundary layer is evaluated up to x/c = 0.99, because the inviscid solution has a stagnation point at the closed trailing edge which a real (viscous) flow does not.
 - Michel's criterion assumes a low-turbulence free stream; there is no eᴺ method.
 - Incompressible flow only; NACA 4-digit generator built in (any closed contour can be passed to `solve_inviscid`).
